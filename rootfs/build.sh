@@ -77,9 +77,10 @@ mapfile -t BUILD_PKGS < <(cfg '(.build_packages // [])[]')
 read -r -a PIP_OPTIONS <<< "$(for p in "${PARTS[@]}"; do cfg "$(part_of "$p").pip_options // empty"; done | xargs)"
 
 # pip first, with only its libraries and the build packages there: a build picks up whatever
-# optional library it finds (Pillow linked FFmpeg's libtiff), which its part wouldn't have
+# optional library it finds (Pillow linked FFmpeg's libtiff), which its part wouldn't have. Without
+# recommends: python's (python-tkinter, so Tk and X11) gave Pillow FreeType and libxcb to link
 if [ ${#PIP[@]} -gt 0 ]; then
-  apt-get install -y "${BUILD_PKGS[@]}" "${PIP_LIBS[@]}"
+  apt-get install -y --no-install-recommends "${BUILD_PKGS[@]}" "${PIP_LIBS[@]}"
   # Termux builds with 16 KB pages in mind, make sure locally built modules are too; without debug
   # info (-S), which named pip's random build folder: the same package built anew came out different
   # (a new part version every release), and it was most of Pillow's modules
