@@ -296,6 +296,26 @@ jobs:
               && tar -xf "rebuilt-$ARCH.tar" -C rebuilt-cache && rm "rebuilt-$ARCH.tar"; } || true
           ls -la rebuilt-cache
 
+      # Some ARM runners' CPUs have no 32-bit mode (exec format error): the arm image runs through QEMU there
+      - name: Check 32-bit ARM
+        id: aarch32
+        if: matrix.arch == 'arm'
+        env:
+          IMAGE: termux/termux-docker:${{ matrix.arch }}
+        run: |
+          if docker run --rm --privileged --entrypoint /system/bin/sh "$IMAGE" -c true; then
+            echo "native=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::This runner can't run 32-bit ARM natively: the arm image runs through QEMU (slower)"
+            echo "native=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set Up QEMU
+        if: steps.aarch32.outputs.native == 'false'
+        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+        with:
+          platforms: arm
+
       - name: Build Rootfs
         env:
           IMAGE: termux/termux-docker:${{ matrix.arch }}

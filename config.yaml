@@ -97,6 +97,7 @@ rootfs:
             # programs run from /data (MediaTek), so FFmpeg couldn't start
             - --enable-mediacodec
             - --enable-jni # Only MediaCodec needs it
+            - --enable-indev=android_camera # Links libandroid and libmediandk too (no camera under proot)
             - --enable-libaom # More AV1 encoders (SVT-AV1 is used)
             - --enable-librav1e
             - --enable-libplacebo # Vulkan (none under proot)
